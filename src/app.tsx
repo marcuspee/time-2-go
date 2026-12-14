@@ -45,7 +45,7 @@ export function App() {
             </div>
           )}
           {tab === 'checklist' && <Checklist items={checklist} />}
-          {tab === 'settings' && <SettingsView settings={settings} />}
+          {tab === 'settings' && <SettingsView settings={settings} drive={drive} />}
         </main>
         <nav>
           <button class={tab === 'timer' ? 'on' : ''} onClick={() => setTab('timer')}>Timer</button>

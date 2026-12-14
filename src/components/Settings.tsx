@@ -1,8 +1,10 @@
 import { useState } from 'preact/hooks';
+import type { DriveState } from '../hooks';
 import { searchPlaces, type Place } from '../logic/eta';
 import { DRIVE_ALLOWANCE_MIN } from '../logic/timeToGo';
 import { resetAll, update } from '../store';
 import type { Settings } from '../types';
+import { DraftInput } from './DraftInput';
 
 const set = (p: Partial<Settings>) => update((s) => ({ ...s, settings: { ...s.settings, ...p } }));
 
@@ -16,16 +18,15 @@ function Num(p: { label: string; value: number; min: number; max: number; onChan
   return (
     <label>
       {p.label}
-      <input
+      <DraftInput
         type="number"
         inputMode="numeric"
         min={p.min}
         max={p.max}
-        value={p.value}
-        onChange={(e) => {
-          const n = Number(e.currentTarget.value);
-          if (Number.isFinite(n) && n >= p.min && n <= p.max) p.onChange(n);
-          else e.currentTarget.value = String(p.value);
+        value={String(p.value)}
+        onCommit={(t) => {
+          const n = Number(t);
+          if (t.trim() && Number.isFinite(n) && n >= p.min && n <= p.max) p.onChange(n);
         }}
       />
     </label>
@@ -104,7 +105,23 @@ function HospitalPicker({ settings }: { settings: Settings }) {
   );
 }
 
-export function SettingsView({ settings }: { settings: Settings }) {
+function keyStatus(settings: Settings, drive: DriveState) {
+  if (!settings.tomtomKey) return null;
+  if (!settings.hospital) return <p class="note">Key saved. Choose a hospital above to see the drive time.</p>;
+  if (drive.loading) return <p class="note">Key saved. Checking it…</p>;
+  if (drive.eta?.source === 'tomtom' && !drive.problem)
+    return <p class="note good">Key saved and working: live traffic is on.</p>;
+  if (drive.eta?.source === 'osrm' && !drive.problem)
+    return (
+      <p class="note bad">
+        Key saved, but TomTom did not accept it. Check it was copied in full and that the Routing API is enabled for
+        it. Showing the no-traffic estimate for now.
+      </p>
+    );
+  return <p class="note">Key saved. Waiting for your location or a connection to check it.</p>;
+}
+
+export function SettingsView({ settings, drive }: { settings: Settings; drive: DriveState }) {
   return (
     <section class="settings">
       <h2>Settings</h2>
@@ -119,16 +136,17 @@ export function SettingsView({ settings }: { settings: Settings }) {
         </p>
         <label>
           TomTom API key
-          <input
+          <DraftInput
             type="text"
             autocomplete="off"
             autocapitalize="off"
             spellcheck={false}
             placeholder="Paste key here"
             value={settings.tomtomKey}
-            onChange={(e) => set({ tomtomKey: e.currentTarget.value.trim() })}
+            onCommit={(t) => set({ tomtomKey: t.trim() })}
           />
         </label>
+        {keyStatus(settings, drive)}
         <p class="muted">
           Get one at <a href="https://developer.tomtom.com/" target="_blank" rel="noreferrer">developer.tomtom.com</a>{' '}
           (register, then copy the key from "API &amp; SDK Keys").

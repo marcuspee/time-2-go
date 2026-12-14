@@ -12,6 +12,7 @@
   --clay-lt: #e09972;
   --rose-dk: #9c3f53;
   --sage: #7d9179;
+  --sage-dk: #5c7257;
 
   --line: rgba(79, 62, 46, 0.1);
   --line-soft: rgba(79, 62, 46, 0.06);
@@ -258,6 +259,8 @@ input:focus-visible { outline: 2px solid rgba(192, 113, 79, 0.45); outline-offse
 details { margin-top: 10px; color: var(--muted); font-size: 0.88rem; }
 summary { cursor: pointer; padding: 4px 0; }
 .note { font-size: 0.86rem; color: var(--muted); }
+.note.good { color: var(--sage-dk); }
+.note.bad { color: var(--rose-dk); }
 
 /* ---------- checklist ---------- */
 .group { margin-bottom: 4px; }
@@ -359,7 +362,7 @@ nav button.on .badge { background: rgba(255, 255, 255, 0.26); color: #fff; }
   :root {
     --ink: #f2e9de; --ink-soft: #d3c5b6; --muted: #9b8c7e;
     --line: rgba(255, 238, 220, 0.11); --line-soft: rgba(255, 238, 220, 0.06);
-    --clay-dk: #d98e68; --rose-dk: #e08497;
+    --clay-dk: #d98e68; --rose-dk: #e08497; --sage-dk: #a9c0a2;
     --surface: linear-gradient(170deg, #2a241f 0%, #231e1a 100%);
     --surface-raised: linear-gradient(175deg, #2e2822, #262019);
     --field: #1e1915;

@@ -3,6 +3,7 @@ import { rows, type Row } from '../logic/contractions';
 import { fmtClock, fmtDurWords, toLocalInput } from '../logic/format';
 import { uid, update } from '../store';
 import type { Contraction } from '../types';
+import { DraftInput } from './DraftInput';
 import { INTENSITIES, setIntensity } from './TimerButton';
 
 function patch(id: string, p: Partial<Contraction>) {
@@ -16,25 +17,25 @@ function Editor({ r }: { r: Row }) {
     <div class="editor">
       <label>
         Started
-        <input
+        <DraftInput
           type="datetime-local"
           step="1"
           value={toLocalInput(c.start)}
-          onChange={(e) => {
-            const t = new Date(e.currentTarget.value).getTime();
+          onCommit={(v) => {
+            const t = new Date(v).getTime();
             if (!Number.isNaN(t)) patch(c.id, { start: t, end: t + r.duration });
           }}
         />
       </label>
       <label>
         Length (seconds)
-        <input
+        <DraftInput
           type="number"
           min="1"
           inputMode="numeric"
-          value={secs}
-          onChange={(e) => {
-            const n = Number(e.currentTarget.value);
+          value={String(secs)}
+          onCommit={(v) => {
+            const n = Number(v);
             if (n > 0) patch(c.id, { end: c.start + n * 1000 });
           }}
         />
