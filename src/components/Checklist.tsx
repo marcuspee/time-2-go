@@ -28,35 +28,45 @@ export function Checklist({ items }: { items: ChecklistItem[] }) {
   const done = items.filter((i) => i.done).length;
 
   return (
-    <section class="checklist">
+    <section class="checklist settings">
       <div class="row-head">
-        <h2>Checklist <span class="muted">· {done}/{items.length} done</span></h2>
-        <button class="link" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</button>
+        <h2>Checklist</h2>
+        <div class="progress-ring">
+          <div class="mini-track">
+            <div class="mini-fill" style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} />
+          </div>
+          <span>
+            {done}/{items.length}
+          </span>
+          <button class="link" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit'}</button>
+        </div>
       </div>
       {groups.map((g) => (
         <div class="group" key={g}>
           <h3>{g}</h3>
-          {items.filter((i) => i.group === g).map((i) => (
-            <label class={i.done ? 'item done' : 'item'} key={i.id}>
-              <input
-                type="checkbox"
-                checked={i.done}
-                onChange={() => setList((l) => l.map((x) => (x.id === i.id ? { ...x, done: !x.done } : x)))}
-              />
-              <span>{i.text}</span>
-              {editing && (
-                <button
-                  class="chip danger"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setList((l) => l.filter((x) => x.id !== i.id));
-                  }}
-                >
-                  Remove
-                </button>
-              )}
-            </label>
-          ))}
+          <div class="ilist">
+            {items.filter((i) => i.group === g).map((i) => (
+              <label class={i.done ? 'item done' : 'item'} key={i.id}>
+                <input
+                  type="checkbox"
+                  checked={i.done}
+                  onChange={() => setList((l) => l.map((x) => (x.id === i.id ? { ...x, done: !x.done } : x)))}
+                />
+                <span>{i.text}</span>
+                {editing && (
+                  <button
+                    class="chip danger"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setList((l) => l.filter((x) => x.id !== i.id));
+                    }}
+                  >
+                    Remove
+                  </button>
+                )}
+              </label>
+            ))}
+          </div>
           <AddItem group={g} />
         </div>
       ))}

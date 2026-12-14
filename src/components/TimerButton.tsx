@@ -41,7 +41,7 @@ export function TimerButton({ activeStart, now, last }: { activeStart: number | 
           </>
         ) : (
           <>
-            <span class="big-main">Contraction started</span>
+            <span class="big-main">Start contractions</span>
             <span class="big-sub">Tap when it begins</span>
           </>
         )}

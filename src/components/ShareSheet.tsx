@@ -48,11 +48,12 @@ export function ShareSheet(p: { contractions: Contraction[]; now: number; onClos
   return (
     <div class="sheet-back" onClick={p.onClose}>
       <div class="sheet" onClick={(e) => e.stopPropagation()}>
+        <div class="grabber" />
         <div class="row-head">
-          <h2>Share contraction log</h2>
+          <h2>Export contraction log</h2>
           <button class="link" onClick={p.onClose}>Close</button>
         </div>
-        <button class="btn wide primary" onClick={shareText}>Send summary (message / email)</button>
+        <button class="btn wide primary" onClick={shareText}>Send summary (message or email)</button>
         <div class="btn-row">
           <button class="btn" onClick={copy}>Copy text</button>
           <button class="btn" onClick={shareCsv}>CSV file</button>

@@ -31,18 +31,18 @@ export function App() {
   return (
     <>
       <div class="screen">
-        <ProgressBar ttg={ttg} settings={settings} />
+        <ProgressBar ttg={ttg} settings={settings} compact={tab !== 'timer'} />
         <main>
           {tab === 'timer' && (
-            <>
+            <div class="timer-tab">
               <TimerButton activeStart={activeStart} now={now} last={st.last} />
               <StatTiles st={st} now={now} drive={drive} hospital={settings.hospital} active={activeStart != null}
                 onSetup={() => setTab('settings')} />
               <button class="btn wide" onClick={() => setSharing(true)} disabled={!contractions.length}>
-                Share with midwife / doula
+                Export data
               </button>
               <History contractions={contractions} />
-            </>
+            </div>
           )}
           {tab === 'checklist' && <Checklist items={checklist} />}
           {tab === 'settings' && <SettingsView settings={settings} drive={drive} />}

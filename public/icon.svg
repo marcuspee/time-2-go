@@ -1,6 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#12131a"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#2c2f3d" stroke-width="36"/>
-  <path d="M256 106 A150 150 0 1 1 126 331" fill="none" stroke="#ff5a6e" stroke-width="36" stroke-linecap="round"/>
-  <path d="M256 170 V256 L312 296" fill="none" stroke="#f4f5fa" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="arc" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#9FB398"/>
+      <stop offset="0.5" stop-color="#C9A66B"/>
+      <stop offset="1" stop-color="#C0714F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#F4EDE2"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#E0D2BE" stroke-width="34"/>
+  <path d="M256 106 A150 150 0 1 1 126 331" fill="none" stroke="url(#arc)" stroke-width="34" stroke-linecap="round"/>
+  <path d="M256 170 V256 L312 296" fill="none" stroke="#5E564E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
