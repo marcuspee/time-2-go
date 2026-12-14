@@ -75,21 +75,23 @@ export function History({ contractions }: { contractions: Contraction[] }) {
       </div>
       {list.length === 0 && <p class="muted">Nothing yet. Tap the big button when a contraction starts.</p>}
       {list.length > 0 && (
-        <div class="hrow hhead">
-          <span>Start</span><span>Length</span><span>Apart</span><span />
+        <div class="hlist">
+          <div class="hrow hhead">
+            <span>Start</span><span>Length</span><span>Apart</span><span />
+          </div>
+          {list.map((r) => (
+            <div key={r.c.id}>
+              <button class="hrow" onClick={() => setOpen(open === r.c.id ? null : r.c.id)}>
+                <span>{fmtClock(r.c.start)}</span>
+                <span>{fmtDurWords(r.duration)}</span>
+                <span>{r.interval == null ? '–' : fmtDurWords(r.interval)}</span>
+                <span>{r.c.intensity && <span class={`pill ${r.c.intensity}`}>{r.c.intensity}</span>}</span>
+              </button>
+              {open === r.c.id && <Editor r={r} />}
+            </div>
+          ))}
         </div>
       )}
-      {list.map((r) => (
-        <div key={r.c.id}>
-          <button class="hrow" onClick={() => setOpen(open === r.c.id ? null : r.c.id)}>
-            <span>{fmtClock(r.c.start)}</span>
-            <span>{fmtDurWords(r.duration)}</span>
-            <span>{r.interval == null ? '–' : fmtDurWords(r.interval)}</span>
-            <span class="muted">{r.c.intensity ?? ''}</span>
-          </button>
-          {open === r.c.id && <Editor r={r} />}
-        </div>
-      ))}
     </section>
   );
 }
