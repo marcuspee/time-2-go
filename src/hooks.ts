@@ -72,6 +72,7 @@ export function useDriveTime(hospital: Hospital | null, tomtomKey: string): Driv
     }
     let alive = true;
     let busy = false;
+    setSt((s) => ({ ...s, loading: true }));
     const refresh = async () => {
       if (!pos.current || busy || document.visibilityState !== 'visible') return;
       busy = true;
