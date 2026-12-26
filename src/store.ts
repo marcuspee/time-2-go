@@ -79,6 +79,11 @@ export function resetAll(): void {
   update(() => initial());
 }
 
+/** Clear the contraction log only, keeping settings and the checklist. */
+export function resetContractions(): void {
+  update((s) => ({ ...s, contractions: [], activeStart: null }));
+}
+
 export function useStore(): AppState {
   const [, tick] = useState(0);
   useEffect(() => {
