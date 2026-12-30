@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import type { DriveState } from '../hooks';
 import { searchPlaces, type Place } from '../logic/eta';
 import { DRIVE_ALLOWANCE_MIN } from '../logic/timeToGo';
-import { resetAll, update } from '../store';
+import { resetAll, resetContractions, update } from '../store';
 import type { Settings } from '../types';
 import { DraftInput } from './DraftInput';
 
@@ -199,6 +199,23 @@ export function SettingsView({ settings, drive }: { settings: Settings; drive: D
           your hospital straight away, whatever the bar says, if your waters break, there is bleeding, the baby is
           moving less, the pain is constant, or you are worried.
         </p>
+      </div>
+
+      <div class="card">
+        <h3>Start a fresh log</h3>
+        <p class="muted">
+          Clears every timed contraction and leaves your hospital, API key, "when to go" rule and checklist as they
+          are. Useful after a practice run or a false alarm.
+        </p>
+        <button
+          class="btn wide danger"
+          onClick={() =>
+            confirm('Delete all timed contractions? Your hospital, key, rule and checklist are kept.') &&
+            resetContractions()
+          }
+        >
+          Clear contraction log
+        </button>
       </div>
 
       <button

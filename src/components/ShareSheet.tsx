@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { rows } from '../logic/contractions';
 import { summaryText, toCsv } from '../logic/export';
 import { fmtClock, fmtDate, fmtDurWords } from '../logic/format';
@@ -7,6 +7,12 @@ import type { Contraction } from '../types';
 export function ShareSheet(p: { contractions: Contraction[]; now: number; onClose: () => void }) {
   const [msg, setMsg] = useState('');
   const text = summaryText(p.contractions, p.now);
+
+  // The page scrolls, so hold it still while the sheet is over it.
+  useEffect(() => {
+    document.body.classList.add('sheet-open');
+    return () => document.body.classList.remove('sheet-open');
+  }, []);
 
   const copy = async () => {
     try {

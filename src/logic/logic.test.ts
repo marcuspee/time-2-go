@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Contraction, Settings } from '../types';
+import type { ChecklistItem, Contraction, Settings } from '../types';
 import { stats, rows } from './contractions';
 import { sustainNeeded, timeToGo } from './timeToGo';
 import { fetchEta } from './eta';
 import { summaryText, toCsv } from './export';
+import { freeGroupName, groupsOf, moveGroup, moveItem, renameGroup, renameItem } from './checklist';
 
 const MIN = 60_000;
 const T0 = new Date(2026, 0, 1, 12, 0, 0).getTime();
@@ -179,5 +180,82 @@ describe('export', () => {
     expect(lines).toHaveLength(4);
     expect(lines[1]).toBe('2026-01-01 12:00:00,2026-01-01 12:00:45,45,,');
     expect(lines[2]).toBe('2026-01-01 12:05:00,2026-01-01 12:05:45,45,300,');
+  });
+});
+
+describe('checklist editing', () => {
+  const list = (...spec: [string, string][]): ChecklistItem[] =>
+    spec.map(([group, text], n) => ({ id: `i${n}`, group, text, done: false }));
+
+  const shape = (items: ChecklistItem[]) => items.map((i) => `${i.group}/${i.text}`);
+
+  const sample = () =>
+    list(['Bag', 'notes'], ['Bag', 'charger'], ['Bag', 'snacks'], ['Baby', 'car seat'], ['Baby', 'nappies']);
+
+  it('lists groups in the order they first appear', () => {
+    expect(groupsOf(sample())).toEqual(['Bag', 'Baby']);
+  });
+
+  it('moves an item down within its group', () => {
+    expect(shape(moveItem(sample(), 'i0', 1))).toEqual([
+      'Bag/charger', 'Bag/notes', 'Bag/snacks', 'Baby/car seat', 'Baby/nappies',
+    ]);
+  });
+
+  it('moves an item up within its group', () => {
+    expect(shape(moveItem(sample(), 'i2', -1))).toEqual([
+      'Bag/notes', 'Bag/snacks', 'Bag/charger', 'Baby/car seat', 'Baby/nappies',
+    ]);
+  });
+
+  it('does not move an item past the ends of its group', () => {
+    expect(shape(moveItem(sample(), 'i0', -1))).toEqual(shape(sample()));
+    expect(shape(moveItem(sample(), 'i2', 1))).toEqual(shape(sample()));
+    expect(shape(moveItem(sample(), 'i3', -1))).toEqual(shape(sample()));
+    expect(shape(moveItem(sample(), 'i4', 1))).toEqual(shape(sample()));
+  });
+
+  it('leaves the list alone when the item is unknown', () => {
+    expect(moveItem(sample(), 'nope', 1)).toEqual(sample());
+  });
+
+  it('moves an item within a group whose items are not contiguous', () => {
+    const mixed = list(['Bag', 'notes'], ['Baby', 'car seat'], ['Bag', 'charger']);
+    expect(shape(moveItem(mixed, 'i2', -1))).toEqual(['Bag/charger', 'Baby/car seat', 'Bag/notes']);
+  });
+
+  it('moves a whole group and keeps its items in order', () => {
+    expect(shape(moveGroup(sample(), 'Baby', -1))).toEqual([
+      'Baby/car seat', 'Baby/nappies', 'Bag/notes', 'Bag/charger', 'Bag/snacks',
+    ]);
+  });
+
+  it('does not move a group past the ends, or an unknown group', () => {
+    expect(shape(moveGroup(sample(), 'Bag', -1))).toEqual(shape(sample()));
+    expect(shape(moveGroup(sample(), 'Baby', 1))).toEqual(shape(sample()));
+    expect(shape(moveGroup(sample(), 'nope', 1))).toEqual(shape(sample()));
+  });
+
+  it('renames a group across every item in it', () => {
+    expect(shape(renameGroup(sample(), 'Bag', 'Hospital bag'))).toEqual([
+      'Hospital bag/notes', 'Hospital bag/charger', 'Hospital bag/snacks', 'Baby/car seat', 'Baby/nappies',
+    ]);
+  });
+
+  it('ignores a blank or unchanged group rename', () => {
+    expect(renameGroup(sample(), 'Bag', '   ')).toEqual(sample());
+    expect(renameGroup(sample(), 'Bag', 'Bag')).toEqual(sample());
+  });
+
+  it('renames an item, and ignores blank text', () => {
+    expect(shape(renameItem(sample(), 'i0', 'birth plan'))[0]).toBe('Bag/birth plan');
+    expect(renameItem(sample(), 'i0', '  ')).toEqual(sample());
+  });
+
+  it('picks a group name that is not already taken', () => {
+    expect(freeGroupName(sample())).toBe('New group');
+    const taken = [...sample(), ...list(['New group', 'x'])];
+    expect(freeGroupName(taken)).toBe('New group 2');
+    expect(freeGroupName([...taken, ...list(['New group 2', 'y'])])).toBe('New group 3');
   });
 });
